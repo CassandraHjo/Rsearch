@@ -1,3 +1,39 @@
+# Rsearch 1.2.2
+
+## New features
+
+* `plot_base_quality()`, `plot_ee_rate_dist()`, `plot_read_quality()`,
+  `plot_size_dist()`, `vs_merging_lengths()`, `vs_optimize_truncee_rate()`,
+  and `vs_optimize_truncqual()` gain the arguments `title_size` and
+  `axis_title_size` for setting the font size of the plot title and axis
+  titles. The defaults keep the current appearance of the plots.
+
+## Bug fixes
+
+* `plot_base_quality()` now includes the reverse reads when setting the lower
+  y-axis limit. Previously, low quality scores in the reverse reads could fall
+  outside the plot.
+
+* The plot titles of `vs_optimize_truncee_rate()` and
+  `vs_optimize_truncqual()` now state `size >= min_size`, matching the
+  filtering used in the calculation.
+
+## Dependencies
+
+* `ape` has moved from `Imports` to `Suggests` and is now an optional
+  dependency.
+
+## Documentation
+
+* The documentation now uses "mean" instead of "average" throughout.
+
+* The description of the expected error (EE) rate has been corrected: it is
+  the expected number of errors divided by read length, i.e. the mean error
+  probability per base, not the sum.
+
+* The Details sections of the plotting and optimization functions have been
+  rewritten for clarity.
+
 # Rsearch 1.2.1
 
 ## Changes
