@@ -83,11 +83,14 @@ obj <- rsearch_obj(readcount_data = readcount.dta,
                    sample_data = sample.dta,
                    sample_id_col = "sample_id")
 
-# Convert Rsearch object to phyloseq object
-phy_obj <- rsearch2phyloseq(obj, sample_id_col = "sample_id")
+# Convert between Rsearch and phyloseq objects (requires 'phyloseq')
+if (requireNamespace("phyloseq", quietly = TRUE)) {
+  # Convert Rsearch object to phyloseq object
+  phy_obj <- rsearch2phyloseq(obj, sample_id_col = "sample_id")
 
-# Convert phyloseq object to Rsearch object
-rsearch_obj <- phyloseq2rsearch(phy_obj)
+  # Convert phyloseq object to Rsearch object
+  rsearch_obj <- phyloseq2rsearch(phy_obj)
+}
 
 }
 \seealso{
