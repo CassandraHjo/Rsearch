@@ -15,6 +15,10 @@
 #' @param plot_title (Optional). The title of the plot. Defaults to
 #' \code{"Per-position quality scores: median and mean"}. Set to \code{""} for
 #' no title.
+#' @param title_size (Optional). Font size (in pt) of the main plot title.
+#' Defaults to \code{14}.
+#' @param axis_title_size (Optional). Font size (in pt) of the axis titles
+#' (\code{"Base position"} and \code{"Quality score"}). Defaults to \code{11}.
 #' @param show_median (Optional). If \code{TRUE} (default), a line representing
 #' the median quality scores is added to the plot.
 #' @param show_mean (Optional). If \code{TRUE} (default), a line representing
@@ -29,31 +33,35 @@
 #' (\code{tempdir()}).
 #'
 #' @details
-#' The mean and median quality scores for each base position over all reads are
-#' plotted as curves. The vertical bars at each base indicate the interquartile
-#' range.
+#' For each base position, the mean and median quality scores across all reads
+#' are plotted as lines. The vertical bars show the spread of quality scores at
+#' each position, by default the interquartile range (25\% to 75\%). Other
+#' quantile ranges can be set with \code{quantile_lower} and
+#' \code{quantile_upper}.
 #'
-#' \code{fastq_input} and \code{reverse} can either be file paths to FASTQ files
-#' or FASTQ objects. FASTQ objects are tibbles that contain the columns
+#' If \code{reverse} is provided, the reverse reads are plotted in a separate
+#' panel next to the forward reads. Note that the x-axis in this panel is
+#' reversed. With \code{show_overlap_box = TRUE}, a shaded box marks the mean
+#' overlap length expected if the read pairs were merged in their current
+#' state.
+#'
+#' The median and mean lines can be hidden with \code{show_median = FALSE} or
+#' \code{show_mean = FALSE}. The font sizes of the plot title and axis titles
+#' can be adjusted with \code{title_size} and \code{axis_title_size}. When
+#' \code{reverse} is provided, \code{title_size} applies to the common title
+#' above both panels, while the panel titles (\code{"R1 reads"} and
+#' \code{"R2 reads"}) keep their default size.
+#'
+#' \code{fastq_input} and \code{reverse} can be either file paths to FASTQ
+#' files or FASTQ objects. FASTQ objects are tibbles containing the columns
 #' \code{Header}, \code{Sequence}, and \code{Quality}, see
 #' \code{\link[microseq]{readFastq}}.
 #'
-#' If \code{reverse} is provided, it is plotted together with the first plot in
-#' its own panel. Note that the x-axis in this panel is reversed.
-#'
-#' The vertical bars represent the interquartile range (25\% - 75\%) in the
-#' quality scores. Custom quantile ranges can be specified via
-#' \code{quantile_lower} and \code{quantile_upper}. Additionally, the median and
-#' mean quality lines, and overlap-shading box may be turned off by
-#' setting \code{show_median = FALSE}, \code{show_mean = FALSE}, or
-#' \code{show_overlap_box = FALSE}, respectively.
-#'
-#' If \code{fastq_input} (and \code{reverse}, if provided) contains more than
-#' 10 000 reads, the function will randomly select 10 000 rows for downstream
-#' calculations. This subsampling is performed to reduce computation time and
-#' improve performance on large datasets.
-#'
-#' @return A ggplot2 object.
+#' If \code{fastq_input} contains more than 10 000 reads, a random sample of
+#' 10 000 reads is used for the calculations to reduce computation time on
+#' large datasets. When \code{reverse} is provided, the same reads are sampled
+#' from both files so that read pairs are kept together.
+#' @return A \code{ggplot2} object.
 #'
 #' @examples
 #' # Define inputs
@@ -83,6 +91,13 @@
 #'                                           show_median = FALSE)
 #' print(qual_plots_mean_only)
 #'
+#' # Generate a plot with larger title and axis titles
+#' qual_plots_large_text <- plot_base_quality(fastq_input = fastq_input,
+#'                                            reverse = reverse,
+#'                                            title_size = 20,
+#'                                            axis_title_size = 16)
+#' print(qual_plots_large_text)
+#'
 #' @export
 #'
 #' @importFrom stats quantile median
@@ -92,10 +107,22 @@ plot_base_quality <- function(fastq_input,
                               quantile_lower = 0.25,
                               quantile_upper = 0.75,
                               plot_title = "Per-position quality scores: median and mean",
+                              title_size = 14,
+                              axis_title_size = 11,
                               show_median = TRUE,
                               show_mean = TRUE,
                               show_overlap_box = FALSE,
                               tmpdir = NULL) {
+
+  # Validate font sizes
+  if (!is.numeric(title_size) || length(title_size) != 1 ||
+      is.na(title_size) || title_size <= 0) {
+    stop("'title_size' must be a single positive number.")
+  }
+  if (!is.numeric(axis_title_size) || length(axis_title_size) != 1 ||
+      is.na(axis_title_size) || axis_title_size <= 0) {
+    stop("'axis_title_size' must be a single positive number.")
+  }
 
   # Handle input: file or tibble
   if (!is.character(fastq_input)){
@@ -176,13 +203,19 @@ plot_base_quality <- function(fastq_input,
                                        strtoi(16L) - 33
                                    })
     max.quality <- max(max.quality, max(sapply(reverse.tbl$Q_scores, max)))
-    min.quality <- min(min.quality, min(sapply(fastq.tbl$Q_scores, min)))
+    min.quality <- min(min.quality, min(sapply(reverse.tbl$Q_scores, min)))
   }
 
   # y-axis limits
   y_limits <- c(min.quality, max.quality)
   y_limits <- c(floor(y_limits[1]) - 1, ceiling(y_limits[2]) + 1)
 
+  # Common text theme (font sizes for title and axis titles)
+  text_theme <- ggplot2::theme(
+    text = ggplot2::element_text(face = "bold"),
+    plot.title = ggplot2::element_text(size = title_size),
+    axis.title = ggplot2::element_text(size = axis_title_size)
+  )
 
   # Make fastq.tbl plot
 
@@ -241,7 +274,7 @@ plot_base_quality <- function(fastq_input,
                   y = "Quality score",
                   color = "Statistic") +
     ggplot2::theme_minimal() +
-    ggplot2::theme(text = ggplot2::element_text(face = "bold"))
+    text_theme
 
   # Create empty vector for storing color mapping
   color_mapping <- c()
@@ -323,7 +356,7 @@ plot_base_quality <- function(fastq_input,
                     y = "Quality score",
                     color = "Statistic") +
       ggplot2::theme_minimal() +
-      ggplot2::theme(text = ggplot2::element_text(face = "bold"))
+      text_theme
 
     # Create empty vector for storing color mapping
     color_mapping <- c()
@@ -352,9 +385,16 @@ plot_base_quality <- function(fastq_input,
     R1.plot <- R1.plot +
       ggplot2::ggtitle("R1 reads")
 
+    # Panel titles ("R1 reads"/"R2 reads") keep the default ggplot2 size;
+    # title_size is used for the common title instead
+    panel_title_theme <- ggplot2::theme(
+      plot.title = ggplot2::element_text(size = ggplot2::rel(1.2))
+    )
+    R1.plot <- R1.plot + panel_title_theme
+    R2.plot <- R2.plot + panel_title_theme
+
     # Extract legend from R1 plot for grid plotting
-    grobs <- ggplot2::ggplotGrob(R1.plot)$grobs
-    legend <- grobs[[which(sapply(grobs, function(x) x$name) == "guide-box")]]
+    legend <- cowplot::get_legend(R1.plot)
 
     # Remove legends from R1 and R2 plot
     R1.plot <- R1.plot + ggplot2::theme(legend.position = "none")
@@ -364,7 +404,7 @@ plot_base_quality <- function(fastq_input,
     # Create common title
     common_title <- cowplot::ggdraw() +
       cowplot::draw_label(plot_title,
-                          size = 14,
+                          size = title_size,
                           x = 0.01,
                           hjust = 0,
                           fontface = "bold")

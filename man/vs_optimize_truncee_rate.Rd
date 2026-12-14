@@ -16,6 +16,8 @@ vs_optimize_truncee_rate(
   maxee_rate = 0.01,
   threads = 1,
   plot_title = TRUE,
+  title_size = 12,
+  axis_title_size = 11,
   tmpdir = NULL,
   verbose = TRUE
 )
@@ -55,6 +57,12 @@ from \code{0.0} to \code{1.0}. Defaults to \code{0.01}. See \emph{Details}.}
 \item{plot_title}{(Optional). If \code{TRUE} (default), a summary title will
 be displayed in the plot. Set to \code{FALSE} for no title.}
 
+\item{title_size}{(Optional). Font size (in pt) of the summary title above
+the plot. Defaults to \code{12}.}
+
+\item{axis_title_size}{(Optional). Font size (in pt) of the axis titles.
+Defaults to \code{11}.}
+
 \item{tmpdir}{(Optional). Path to the directory where temporary files should
 be written when tables are used as input or output. Defaults to
 \code{NULL}, which resolves to the session-specific temporary directory
@@ -68,7 +76,7 @@ A data frame with the following columns:
 \itemize{
   \item \code{truncee_rate_value}: Tested \code{truncee_rate} value.
   \item \code{merged_read_pairs}: Count of merged read-pairs with a copy
-  number above \code{min_size} after dereplication.
+  number of at least \code{min_size} after dereplication.
   \item \code{R1_length}: Mean length of R1-reads after trimming.
   \item \code{R2_length}: Mean length of R2-reads after trimming.
 }
@@ -91,22 +99,54 @@ to identify the optimal value that maximizes the proportion of high-quality
 merged read pairs.
 }
 \details{
-The function uses \code{\link{vs_fastq_mergepairs}},
-\code{\link{vs_fastx_trim_filt}}, and \code{\link{vs_fastx_uniques}} where
-the arguments to this functions are described in detail.
+For each value in \code{truncee_rate_range}, the function runs the
+following steps:
+\enumerate{
+  \item The forward and reverse reads are trimmed and filtered together with
+  \code{\link{vs_fastx_trim_filt}}. Each read is truncated at the first
+  position where its mean expected error per base would exceed the
+  \code{truncee_rate} value. Reads with a mean expected error per base
+  above \code{maxee_rate}, or shorter than \code{minlen}, are then
+  discarded.
+  \item The remaining read pairs are merged with
+  \code{\link{vs_fastq_mergepairs}}.
+  \item The merged reads are dereplicated with
+  \code{\link{vs_fastx_uniques}}, and the copy numbers (sizes) of all unique
+  merged sequences with a size of at least \code{min_size} are summed.
+}
+The arguments passed on to these functions are described in more detail in
+their documentation. If merging fails for a value, the number of merged
+read pairs is set to 0 for that value.
 
-If \code{fastq_input} has class \code{"pe_df"}, the reverse reads will be
-automatically extracted from the \code{"reverse"} attribute unless
-explicitly provided in the \code{reverse} argument.
+The optimal \code{truncee_rate} is the value that gives the highest number
+of merged read pairs. If several values give the same number, the first of
+them in \code{truncee_rate_range} is chosen.
 
-The best possible truncation option (\code{truncee_rate}) for merging is
-measured by the number of merged read-pairs with a copy number above the
-number specified by \code{min_size} after dereplication.
+The choice of \code{min_size} affects the result. A low \code{min_size}
+also counts merged sequences that occur only a few times, while a high
+\code{min_size} counts only frequent merged sequences. Since sequencing
+errors tend to produce rare sequences, a higher \code{min_size} favors
+\code{truncee_rate} values that give error-free merged reads.
 
-Changing \code{min_size} will affect the results. A low \code{min_size} will
-include merged sequences with a lower copy number after dereplication, and a
-higher \code{min_size} will filter out more reads and only count
-high-frequency merged sequences.
+The returned plot has two panels: the number of merged read pairs (top) and
+the mean lengths of the trimmed R1 and R2 reads (bottom), both against the
+tested \code{truncee_rate} values. The optimal value is marked by a red
+dashed line. With \code{plot_title = TRUE}, a title above the panels
+summarizes the result. The font sizes of this title and of the axis titles
+can be adjusted with \code{title_size} and \code{axis_title_size}. The panel
+titles keep their default size.
+
+\code{fastq_input} and \code{reverse} can be either file paths to FASTQ
+files or FASTQ objects. FASTQ objects are tibbles containing the columns
+\code{Header}, \code{Sequence}, and \code{Quality}, see
+\code{\link[microseq]{readFastq}}. If \code{fastq_input} is an object of
+class \code{"pe_df"}, the reverse reads are taken from its \code{"reverse"}
+attribute, unless \code{reverse} is given explicitly.
+
+If the input contains more than \code{sample_size} read pairs, a random
+sample of \code{sample_size} pairs is used to reduce computation time. The
+same reads are sampled from both files so that read pairs are kept
+together. Set \code{sample_size = NULL} to use all reads.
 }
 \examples{
 \dontrun{
@@ -121,6 +161,13 @@ optimize.tbl <- vs_optimize_truncee_rate(fastq_input = R1.file,
                                          reverse = R2.file)
 
 # Display plot
+print(attr(optimize.tbl, "plot"))
+
+# Run optimizing function with larger title and axis titles
+optimize.tbl <- vs_optimize_truncee_rate(fastq_input = R1.file,
+                                         reverse = R2.file,
+                                         title_size = 18,
+                                         axis_title_size = 14)
 print(attr(optimize.tbl, "plot"))
 
 }

@@ -15,30 +15,40 @@
 #' displayed in the plot. The title will either be "Read length vs Expected
 #' error rate (EE) of read" or "Read length vs Mean quality score of read",
 #' depending on \code{use_ee_rate}. Set to \code{FALSE} for no title.
+#' @param title_size (Optional). Font size (in pt) of the plot title.
+#' Defaults to \code{14}.
+#' @param axis_title_size (Optional). Font size (in pt) of the axis titles.
+#' Defaults to \code{11}.
 #' @param alpha (Optional). The transparency level of the points in the scatter
 #' plot. Defaults to \code{0.5}.
 #'
 #' @details
-#' This function visualizes the relationship between read length and read
-#' quality. The user can choose to plot either the
-#' mean quality score per read or the expected error (EE) rate.
+#' Each point in the scatter plot represents one read, with read length on the
+#' x-axis and read quality on the y-axis. Read quality is shown either as the
+#' mean Phred quality score of the read (default) or, with
+#' \code{use_ee_rate = TRUE}, as the expected error (EE) rate. Marginal
+#' histograms show the distribution of read lengths (top) and of the quality
+#' metric (right).
 #'
-#' \code{fastq_input} can either be a file path to a FASTQ file or a FASTQ
-#' object. FASTQ objects are tibbles that contain the columns \code{Header},
+#' The expected error (EE) of a read is the sum of the error probabilities of
+#' its bases. The error probability of each base is calculated from its Phred
+#' quality score \eqn{Q} as \eqn{10^{-Q/10}}. The EE rate is the EE divided by
+#' the read length, i.e. the mean error probability per base. This is the same
+#' quantity used by the \code{--fastq_maxee_rate} option in VSEARCH. A low EE
+#' rate indicates high read quality, while a high EE rate indicates lower
+#' confidence in the base calls.
+#'
+#' The transparency of the points can be adjusted with \code{alpha}. The font
+#' sizes of the plot title and axis titles can be adjusted with
+#' \code{title_size} and \code{axis_title_size}.
+#'
+#' \code{fastq_input} can be either a file path to a FASTQ file or a FASTQ
+#' object. FASTQ objects are tibbles containing the columns \code{Header},
 #' \code{Sequence}, and \code{Quality}, see \code{\link[microseq]{readFastq}}.
 #'
-#' The EE rate is calculated as the mean of error probabilities per read, where
-#' the error probability for each base is computed as \eqn{10^{(-Q/10)}} from
-#' Phred scores. A lower EE rate indicates higher sequence quality, while a
-#' higher EE rate suggests lower confidence in the read.
-#'
-#' Marginal histograms are added to display the distribution of read lengths
-#' (top) and quality scores or EE rates (right).
-#'
-#' If \code{fastq_input} contains more than 10 000 reads, the function will
-#' randomly select 10 000 rows for downstream calculations. This subsampling is
-#' performed to reduce computation time and improve performance on large
-#' datasets.
+#' If \code{fastq_input} contains more than 10 000 reads, a random sample of
+#' 10 000 reads is used for the calculations to reduce computation time on
+#' large datasets.
 #'
 #' @return A ggplot2 object displaying the scatter plot with marginal histograms.
 #'
@@ -53,16 +63,27 @@
 #' # (To separate figures in documentation file)
 #' grid::grid.newpage()
 #'
-#' # Generate and display scatter plot with mean quality score on y-axis
+#' # Generate and display scatter plot with EE-rate on y-axis
 #' p2 <- plot_read_quality(fastq_input = fastq_input,
 #'                         use_ee_rate = TRUE)
 #' print(p2)
+#'
+#' # (To separate figures in documentation file)
+#' grid::grid.newpage()
+#'
+#' # Generate a plot with larger title and axis titles
+#' p3 <- plot_read_quality(fastq_input = fastq_input,
+#'                         title_size = 20,
+#'                         axis_title_size = 16)
+#' print(p3)
 #'
 #' @export
 #'
 plot_read_quality <- function(fastq_input,
                               use_ee_rate = FALSE,
                               plot_title = TRUE,
+                              title_size = 14,
+                              axis_title_size = 11,
                               alpha = 0.5) {
 
   # Handle input: file or tibble
@@ -126,7 +147,9 @@ plot_read_quality <- function(fastq_input,
                   x = "Read length (bases)",
                   y = y_label) +
     ggplot2::theme_minimal() +
-    ggplot2::theme(text = ggplot2::element_text(face = "bold"))
+    ggplot2::theme(text = ggplot2::element_text(face = "bold",
+                                                size = title_size),
+                   axis.title = ggplot2::element_text(size = axis_title_size))
 
   # Add marginal histograms
   plot_with_marginal_plots <- ggExtra::ggMarginal(p1,

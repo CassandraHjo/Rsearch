@@ -10,6 +10,8 @@ plot_size_dist(
   cutoff = NULL,
   y_breaks = NULL,
   plot_title = "Size distribution",
+  title_size = 14,
+  axis_title_size = 11,
   log_scale_y = TRUE,
   n_bins = 30
 )
@@ -29,11 +31,17 @@ labeled \code{"> cutoff"} in the plot. Defaults to \code{NULL} (no cutoff
 applied).}
 
 \item{y_breaks}{(Optional). A numeric vector specifying the breakpoints for
-the y-axis if log10 scaling is applied (\code{log_scale_y = TRUE}. Defaults
+the y-axis if log10 scaling is applied (\code{log_scale_y = TRUE}). Defaults
 to \code{NULL}.}
 
 \item{plot_title}{(Optional). The title of the plot. Defaults to
 \code{"Size distribution"}. Set to \code{""} for no title.}
+
+\item{title_size}{(Optional). Font size (in pt) of the plot title.
+Defaults to \code{14}.}
+
+\item{axis_title_size}{(Optional). Font size (in pt) of the axis titles
+(\code{"Size"} and \code{"Number of reads"}). Defaults to \code{11}.}
 
 \item{log_scale_y}{(Optional). If \code{TRUE} (default), applies a log10
 scale to the y-axis. If \code{FALSE}, the y-axis remains linear.}
@@ -50,21 +58,32 @@ Generates a plot representing the distribution of size values from a FASTA or
 FASTQ file/object.
 }
 \details{
-\code{fastx_input} can either be a file path to FASTA/FASTQ file or a
-FASTA/FASTQ object. FASTA objects are tibbles that contain the
-columns \code{Header} and \code{Sequence}, see
-\code{\link[microseq]{readFasta}}. FASTQ objects are tibbles that contain the
-columns \code{Header}, \code{Sequence}, and \code{Quality}, see
-\code{\link[microseq]{readFastq}}.
-The \code{Header} column must contain the size values for each read.
-
-The \code{Header} column must contain size annotations formatted as
+The size value of a read is the number of identical reads it represents,
+typically after dereplication. Size values are read from the \code{Header}
+column, which must contain size annotations formatted as
 \code{;size=<int>}.
 
-The y-axis of the plot can be log10-transformed to handle variations in read
-counts across different size values. If \code{y_breaks} is specified, the
-given breakpoints will be used. If \code{y_breaks} is \code{NULL},
-\code{ggplot2} will automatically determine suitable breaks.
+Without a \code{cutoff}, the size values are shown as a histogram, and the
+number of bins can be adjusted with \code{n_bins}. With a \code{cutoff}, the
+plot is a bar chart with one bar per size value up to the cutoff, and all
+reads with a larger size are grouped into a single bar labeled
+\code{"> cutoff"}. In this case, \code{n_bins} is ignored.
+
+By default, the y-axis is log10-transformed, since the number of reads often
+varies by several orders of magnitude across size values. Set
+\code{log_scale_y = FALSE} for a linear y-axis. On a log10 scale, custom
+breakpoints can be set with \code{y_breaks}; if \code{y_breaks} is
+\code{NULL}, \code{ggplot2} chooses suitable breaks automatically. The font
+sizes of the plot title and axis titles can be adjusted with
+\code{title_size} and \code{axis_title_size}.
+
+\code{fastx_input} can be either a file path to a FASTA/FASTQ file or a
+FASTA/FASTQ object. FASTA objects are tibbles containing the columns
+\code{Header} and \code{Sequence}, see \code{\link[microseq]{readFasta}}.
+FASTQ objects are tibbles containing the columns \code{Header},
+\code{Sequence}, and \code{Quality}, see \code{\link[microseq]{readFastq}}.
+When \code{fastx_input} is a file path, \code{input_format} must be set to
+\code{"fasta"} or \code{"fastq"}.
 }
 \examples{
 # Define input file
@@ -91,6 +110,13 @@ print(size_plot)
 size_plot <- plot_size_dist(fastx_input = fastx_input,
                             input_format = "fasta",
                             log_scale_y = FALSE)
+print(size_plot)
+
+# Generate and display plot with larger title and axis titles
+size_plot <- plot_size_dist(fastx_input = fastx_input,
+                            input_format = "fasta",
+                            title_size = 20,
+                            axis_title_size = 16)
 print(size_plot)
 
 }

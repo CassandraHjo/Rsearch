@@ -16,22 +16,44 @@
 #' \code{VSEARCH}. Defaults to \code{1}.
 #' @param plot_title (Optional). If \code{TRUE} (default), a summary title will
 #' be displayed in the plot. Set to \code{FALSE} for no title.
+#' @param title_size (Optional). Font size (in pt) of the summary title above
+#' the plot. Defaults to \code{14}.
+#' @param axis_title_size (Optional). Font size (in pt) of the common axis
+#' titles (\code{"Length (bases)"} and \code{"Number of reads"}). Defaults to
+#' \code{14}.
 #' @param tmpdir (Optional). Path to the directory where temporary files should
 #' be written when tables are used as input or output. Defaults to
 #' \code{NULL}, which resolves to the session-specific temporary directory
 #' (\code{tempdir()}).
 #'
-#' @details The function uses \code{\link{vs_fastq_mergepairs}} where
-#' the arguments to this function are described in detail.
+#' @details
+#' The read pairs are merged with \code{\link{vs_fastq_mergepairs}}, where the
+#' arguments \code{minovlen}, \code{minlen}, and \code{threads} are described
+#' in more detail. The lengths of the forward, reverse, and merged reads are
+#' then matched by read ID, i.e. the first word of the \code{Header}, with any
+#' \code{/1} or \code{/2} suffix removed. The overlap length is calculated as
+#' \code{length_1 + length_2 - length_merged}.
 #'
-#' If \code{fastq_input} is an object of class \code{"pe_df"}, the reverse reads
-#' are automatically extracted from its \code{"reverse"} attribute unless
-#' explicitly provided via the \code{reverse} argument. This allows streamlined
-#' input handling for paired-end tibbles created by
-#' \code{\link{fastx_synchronize}} or \code{\link{vs_fastx_trim_filt}}.
+#' These length statistics are typically used to tune the trimming and
+#' filtering of reads before merging, so that the merged reads are of high
+#' quality.
 #'
-#' These length statistics are most typically used in order to tune the filter
-#' and trimming of reads such that the merged reads are of high quality.
+#' The returned plot has four panels showing the length distributions of the
+#' forward reads, reverse reads, merged reads, and overlaps. If all forward or
+#' all reverse reads have the same length, that panel is shown as a single bar.
+#' With \code{plot_title = TRUE}, a title above the panels states how many read
+#' pairs were merged. The font sizes of this title and of the common axis
+#' titles can be adjusted with \code{title_size} and \code{axis_title_size}.
+#' The panel titles keep their default size.
+#'
+#' \code{fastq_input} and \code{reverse} can be either file paths to FASTQ
+#' files or FASTQ objects. FASTQ objects are tibbles containing the columns
+#' \code{Header}, \code{Sequence}, and \code{Quality}, see
+#' \code{\link[microseq]{readFastq}}. If \code{fastq_input} is an object of
+#' class \code{"pe_df"}, the reverse reads are taken from its \code{"reverse"}
+#' attribute, unless \code{reverse} is given explicitly. Such objects are
+#' created by \code{\link{fastx_synchronize}} and
+#' \code{\link{vs_fastx_trim_filt}}.
 #'
 #' @return A tibble with the following columns:
 #' \itemize{
@@ -71,6 +93,13 @@
 #' merging_stats_plot <- attr(merging.tbl, "plot")
 #' print(merging_stats_plot)
 #'
+#' # Run function with larger title and smaller axis titles
+#' merging.tbl <- vs_merging_lengths(fastq_input = R1.file,
+#'                                   reverse = R2.file,
+#'                                   title_size = 20,
+#'                                   axis_title_size = 11)
+#' print(attr(merging.tbl, "plot"))
+#'
 #' }
 #' @references \url{https://github.com/torognes/vsearch}
 #'
@@ -84,7 +113,20 @@ vs_merging_lengths <- function(fastq_input,
                                minlen = 1,
                                threads = 1,
                                plot_title = TRUE,
+                               title_size = 14,
+                               axis_title_size = 14,
                                tmpdir = NULL) {
+
+  # Validate font sizes
+  if (!is.numeric(title_size) || length(title_size) != 1 ||
+      is.na(title_size) || title_size <= 0) {
+    stop("'title_size' must be a single positive number.")
+  }
+  if (!is.numeric(axis_title_size) || length(axis_title_size) != 1 ||
+      is.na(axis_title_size) || axis_title_size <= 0) {
+    stop("'axis_title_size' must be a single positive number.")
+  }
+
   # The forward reads
   if (!is.character(fastq_input)){
     # Ensure required columns exist
@@ -236,7 +278,7 @@ vs_merging_lengths <- function(fastq_input,
   # "Draw" the plot title
   common_title <- cowplot::ggdraw() +
     cowplot::draw_label(title,
-                        size = 14,
+                        size = title_size,
                         x = 0.01,
                         hjust = 0,
                         fontface = "bold")
@@ -244,7 +286,7 @@ vs_merging_lengths <- function(fastq_input,
   # "Draw" common x-axis label
   common_x <- cowplot::ggdraw() +
     cowplot::draw_label("Length (bases)",
-                        size = 14,
+                        size = axis_title_size,
                         x = 0.5,
                         hjust = 0.5,
                         fontface = "bold")
@@ -252,7 +294,7 @@ vs_merging_lengths <- function(fastq_input,
   # "Draw" common y-axis label
   common_y <- cowplot::ggdraw() +
     cowplot::draw_label("Number of reads",
-                        size = 14,
+                        size = axis_title_size,
                         angle = 90,
                         y = 0.5,
                         vjust = 0.5,

@@ -10,6 +10,8 @@ plot_base_quality(
   quantile_lower = 0.25,
   quantile_upper = 0.75,
   plot_title = "Per-position quality scores: median and mean",
+  title_size = 14,
+  axis_title_size = 11,
   show_median = TRUE,
   show_mean = TRUE,
   show_overlap_box = FALSE,
@@ -33,6 +35,12 @@ bars in the plot. Defaults to \code{0.75}.}
 \code{"Per-position quality scores: median and mean"}. Set to \code{""} for
 no title.}
 
+\item{title_size}{(Optional). Font size (in pt) of the main plot title.
+Defaults to \code{14}.}
+
+\item{axis_title_size}{(Optional). Font size (in pt) of the axis titles
+(\code{"Base position"} and \code{"Quality score"}). Defaults to \code{11}.}
+
 \item{show_median}{(Optional). If \code{TRUE} (default), a line representing
 the median quality scores is added to the plot.}
 
@@ -50,36 +58,41 @@ be written when tables are used as input or output. Defaults to
 (\code{tempdir()}).}
 }
 \value{
-A ggplot2 object.
+A \code{ggplot2} object.
 }
 \description{
 Generates a plot displaying the quality scores for each position in FASTQ
 reads.
 }
 \details{
-The mean and median quality scores for each base position over all reads are
-plotted as curves. The vertical bars at each base indicate the interquartile
-range.
+For each base position, the mean and median quality scores across all reads
+are plotted as lines. The vertical bars show the spread of quality scores at
+each position, by default the interquartile range (25\% to 75\%). Other
+quantile ranges can be set with \code{quantile_lower} and
+\code{quantile_upper}.
 
-\code{fastq_input} and \code{reverse} can either be file paths to FASTQ files
-or FASTQ objects. FASTQ objects are tibbles that contain the columns
+If \code{reverse} is provided, the reverse reads are plotted in a separate
+panel next to the forward reads. Note that the x-axis in this panel is
+reversed. With \code{show_overlap_box = TRUE}, a shaded box marks the mean
+overlap length expected if the read pairs were merged in their current
+state.
+
+The median and mean lines can be hidden with \code{show_median = FALSE} or
+\code{show_mean = FALSE}. The font sizes of the plot title and axis titles
+can be adjusted with \code{title_size} and \code{axis_title_size}. When
+\code{reverse} is provided, \code{title_size} applies to the common title
+above both panels, while the panel titles (\code{"R1 reads"} and
+\code{"R2 reads"}) keep their default size.
+
+\code{fastq_input} and \code{reverse} can be either file paths to FASTQ
+files or FASTQ objects. FASTQ objects are tibbles containing the columns
 \code{Header}, \code{Sequence}, and \code{Quality}, see
 \code{\link[microseq]{readFastq}}.
 
-If \code{reverse} is provided, it is plotted together with the first plot in
-its own panel. Note that the x-axis in this panel is reversed.
-
-The vertical bars represent the interquartile range (25\% - 75\%) in the
-quality scores. Custom quantile ranges can be specified via
-\code{quantile_lower} and \code{quantile_upper}. Additionally, the median and
-mean quality lines, and overlap-shading box may be turned off by
-setting \code{show_median = FALSE}, \code{show_mean = FALSE}, or
-\code{show_overlap_box = FALSE}, respectively.
-
-If \code{fastq_input} (and \code{reverse}, if provided) contains more than
-10 000 reads, the function will randomly select 10 000 rows for downstream
-calculations. This subsampling is performed to reduce computation time and
-improve performance on large datasets.
+If \code{fastq_input} contains more than 10 000 reads, a random sample of
+10 000 reads is used for the calculations to reduce computation time on
+large datasets. When \code{reverse} is provided, the same reads are sampled
+from both files so that read pairs are kept together.
 }
 \examples{
 # Define inputs
@@ -108,5 +121,12 @@ qual_plots_mean_only <- plot_base_quality(fastq_input = fastq_input,
                                           reverse = reverse,
                                           show_median = FALSE)
 print(qual_plots_mean_only)
+
+# Generate a plot with larger title and axis titles
+qual_plots_large_text <- plot_base_quality(fastq_input = fastq_input,
+                                           reverse = reverse,
+                                           title_size = 20,
+                                           axis_title_size = 16)
+print(qual_plots_large_text)
 
 }
