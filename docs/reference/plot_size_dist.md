@@ -12,6 +12,8 @@ plot_size_dist(
   cutoff = NULL,
   y_breaks = NULL,
   plot_title = "Size distribution",
+  title_size = 14,
+  axis_title_size = 11,
   log_scale_y = TRUE,
   n_bins = 30
 )
@@ -39,12 +41,22 @@ plot_size_dist(
 - y_breaks:
 
   (Optional). A numeric vector specifying the breakpoints for the y-axis
-  if log10 scaling is applied (`log_scale_y = TRUE`. Defaults to `NULL`.
+  if log10 scaling is applied (`log_scale_y = TRUE`). Defaults to
+  `NULL`.
 
 - plot_title:
 
   (Optional). The title of the plot. Defaults to `"Size distribution"`.
   Set to `""` for no title.
+
+- title_size:
+
+  (Optional). Font size (in pt) of the plot title. Defaults to `14`.
+
+- axis_title_size:
+
+  (Optional). Font size (in pt) of the axis titles (`"Size"` and
+  `"Number of reads"`). Defaults to `11`.
 
 - log_scale_y:
 
@@ -63,22 +75,33 @@ A ggplot2 object displaying a plot of size distribution.
 
 ## Details
 
-`fastx_input` can either be a file path to FASTA/FASTQ file or a
-FASTA/FASTQ object. FASTA objects are tibbles that contain the columns
+The size value of a read is the number of identical reads it represents,
+typically after dereplication. Size values are read from the `Header`
+column, which must contain size annotations formatted as `;size=<int>`.
+
+Without a `cutoff`, the size values are shown as a histogram, and the
+number of bins can be adjusted with `n_bins`. With a `cutoff`, the plot
+is a bar chart with one bar per size value up to the cutoff, and all
+reads with a larger size are grouped into a single bar labeled
+`"> cutoff"`. In this case, `n_bins` is ignored.
+
+By default, the y-axis is log10-transformed, since the number of reads
+often varies by several orders of magnitude across size values. Set
+`log_scale_y = FALSE` for a linear y-axis. On a log10 scale, custom
+breakpoints can be set with `y_breaks`; if `y_breaks` is `NULL`,
+`ggplot2` chooses suitable breaks automatically. The font sizes of the
+plot title and axis titles can be adjusted with `title_size` and
+`axis_title_size`.
+
+`fastx_input` can be either a file path to a FASTA/FASTQ file or a
+FASTA/FASTQ object. FASTA objects are tibbles containing the columns
 `Header` and `Sequence`, see
 [`readFasta`](https://rdrr.io/pkg/microseq/man/readFasta.html). FASTQ
-objects are tibbles that contain the columns `Header`, `Sequence`, and
+objects are tibbles containing the columns `Header`, `Sequence`, and
 `Quality`, see
-[`readFastq`](https://rdrr.io/pkg/microseq/man/readFastq.html). The
-`Header` column must contain the size values for each read.
-
-The `Header` column must contain size annotations formatted as
-`;size=<int>`.
-
-The y-axis of the plot can be log10-transformed to handle variations in
-read counts across different size values. If `y_breaks` is specified,
-the given breakpoints will be used. If `y_breaks` is `NULL`, `ggplot2`
-will automatically determine suitable breaks.
+[`readFastq`](https://rdrr.io/pkg/microseq/man/readFastq.html). When
+`fastx_input` is a file path, `input_format` must be set to `"fasta"` or
+`"fastq"`.
 
 ## Examples
 
@@ -113,5 +136,14 @@ size_plot <- plot_size_dist(fastx_input = fastx_input,
                             input_format = "fasta",
                             log_scale_y = FALSE)
 print(size_plot)
+
+
+# Generate and display plot with larger title and axis titles
+size_plot <- plot_size_dist(fastx_input = fastx_input,
+                            input_format = "fasta",
+                            title_size = 20,
+                            axis_title_size = 16)
+print(size_plot)
+#> Warning: log-10 transformation introduced infinite values.
 
 ```

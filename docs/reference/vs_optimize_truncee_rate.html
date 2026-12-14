@@ -62,6 +62,8 @@ merged read pairs.</p>
 <span>  maxee_rate <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  threads <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  plot_title <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  title_size <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  axis_title_size <span class="op">=</span> <span class="fl">11</span>,</span>
 <span>  tmpdir <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -94,8 +96,8 @@ at least 5. Defaults to <code>10</code>.</p></dd>
 
 <dt id="arg-truncee-rate-range">truncee_rate_range<a class="anchor" aria-label="anchor" href="#arg-truncee-rate-range"></a></dt>
 <dd><p>(Optional). A numeric vector of <code>truncee_rate</code>
-values to test. Sequences are truncated so that their average expected error
-per base is lower than the specified value. Defaults to <code>(0.002, 0.004,
+values to test. Sequences are truncated so that their mean expected error per
+base is lower than the specified value. Defaults to <code>(0.002, 0.004,
 0.006, 0.008, 0.010, 0.012, 0.014, 0.016, 0.018, 0.020, 0.022, 0.024, 0.026,
 0.028, 0.030, 0.032, 0.034, 0.036, 0.038, 0.040)</code>.</p></dd>
 
@@ -111,9 +113,8 @@ be included in the results. Defaults to <code>2</code>.</p></dd>
 
 
 <dt id="arg-maxee-rate">maxee_rate<a class="anchor" aria-label="anchor" href="#arg-maxee-rate"></a></dt>
-<dd><p>(Optional). Threshold for average expected error. Must
-range from <code>0.0</code> to <code>1.0</code>. Defaults to <code>0.01</code>. See
-<em>Details</em>.</p></dd>
+<dd><p>(Optional). Threshold for mean expected error. Must range
+from <code>0.0</code> to <code>1.0</code>. Defaults to <code>0.01</code>. See <em>Details</em>.</p></dd>
 
 
 <dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
@@ -124,6 +125,16 @@ range from <code>0.0</code> to <code>1.0</code>. Defaults to <code>0.01</code>. 
 <dt id="arg-plot-title">plot_title<a class="anchor" aria-label="anchor" href="#arg-plot-title"></a></dt>
 <dd><p>(Optional). If <code>TRUE</code> (default), a summary title will
 be displayed in the plot. Set to <code>FALSE</code> for no title.</p></dd>
+
+
+<dt id="arg-title-size">title_size<a class="anchor" aria-label="anchor" href="#arg-title-size"></a></dt>
+<dd><p>(Optional). Font size (in pt) of the summary title above
+the plot. Defaults to <code>12</code>.</p></dd>
+
+
+<dt id="arg-axis-title-size">axis_title_size<a class="anchor" aria-label="anchor" href="#arg-axis-title-size"></a></dt>
+<dd><p>(Optional). Font size (in pt) of the axis titles.
+Defaults to <code>11</code>.</p></dd>
 
 
 <dt id="arg-tmpdir">tmpdir<a class="anchor" aria-label="anchor" href="#arg-tmpdir"></a></dt>
@@ -142,7 +153,7 @@ be written when tables are used as input or output. Defaults to
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with the following columns:</p><ul><li><p><code>truncee_rate_value</code>: Tested <code>truncee_rate</code> value.</p></li>
 <li><p><code>merged_read_pairs</code>: Count of merged read-pairs with a copy
-  number above <code>min_size</code> after dereplication.</p></li>
+  number of at least <code>min_size</code> after dereplication.</p></li>
 <li><p><code>R1_length</code>: Mean length of R1-reads after trimming.</p></li>
 <li><p><code>R2_length</code>: Mean length of R2-reads after trimming.</p></li>
 </ul><p>The returned data frame has an attribute named <code>"plot"</code> containing a
@@ -156,19 +167,46 @@ value.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The function uses <code><a href="vs_fastq_mergepairs.html">vs_fastq_mergepairs</a></code>,
-<code><a href="vs_fastx_trim_filt.html">vs_fastx_trim_filt</a></code>, and <code><a href="vs_fastx_uniques.html">vs_fastx_uniques</a></code> where
-the arguments to this functions are described in detail.</p>
-<p>If <code>fastq_input</code> has class <code>"pe_df"</code>, the reverse reads will be
-automatically extracted from the <code>"reverse"</code> attribute unless
-explicitly provided in the <code>reverse</code> argument.</p>
-<p>The best possible truncation option (<code>truncee_rate</code>) for merging is
-measured by the number of merged read-pairs with a copy number above the
-number specified by <code>min_size</code> after dereplication.</p>
-<p>Changing <code>min_size</code> will affect the results. A low <code>min_size</code> will
-include merged sequences with a lower copy number after dereplication, and a
-higher <code>min_size</code> will filter out more reads and only count
-high-frequency merged sequences.</p>
+    <p>For each value in <code>truncee_rate_range</code>, the function runs the
+following steps:</p><ol><li><p>The forward and reverse reads are trimmed and filtered together with
+  <code><a href="vs_fastx_trim_filt.html">vs_fastx_trim_filt</a></code>. Each read is truncated at the first
+  position where its mean expected error per base would exceed the
+  <code>truncee_rate</code> value. Reads with a mean expected error per base
+  above <code>maxee_rate</code>, or shorter than <code>minlen</code>, are then
+  discarded.</p></li>
+<li><p>The remaining read pairs are merged with
+  <code><a href="vs_fastq_mergepairs.html">vs_fastq_mergepairs</a></code>.</p></li>
+<li><p>The merged reads are dereplicated with
+  <code><a href="vs_fastx_uniques.html">vs_fastx_uniques</a></code>, and the copy numbers (sizes) of all unique
+  merged sequences with a size of at least <code>min_size</code> are summed.</p></li>
+</ol><p>The arguments passed on to these functions are described in more detail in
+their documentation. If merging fails for a value, the number of merged
+read pairs is set to 0 for that value.</p>
+<p>The optimal <code>truncee_rate</code> is the value that gives the highest number
+of merged read pairs. If several values give the same number, the first of
+them in <code>truncee_rate_range</code> is chosen.</p>
+<p>The choice of <code>min_size</code> affects the result. A low <code>min_size</code>
+also counts merged sequences that occur only a few times, while a high
+<code>min_size</code> counts only frequent merged sequences. Since sequencing
+errors tend to produce rare sequences, a higher <code>min_size</code> favors
+<code>truncee_rate</code> values that give error-free merged reads.</p>
+<p>The returned plot has two panels: the number of merged read pairs (top) and
+the mean lengths of the trimmed R1 and R2 reads (bottom), both against the
+tested <code>truncee_rate</code> values. The optimal value is marked by a red
+dashed line. With <code>plot_title = TRUE</code>, a title above the panels
+summarizes the result. The font sizes of this title and of the axis titles
+can be adjusted with <code>title_size</code> and <code>axis_title_size</code>. The panel
+titles keep their default size.</p>
+<p><code>fastq_input</code> and <code>reverse</code> can be either file paths to FASTQ
+files or FASTQ objects. FASTQ objects are tibbles containing the columns
+<code>Header</code>, <code>Sequence</code>, and <code>Quality</code>, see
+<code><a href="https://rdrr.io/pkg/microseq/man/readFastq.html" class="external-link">readFastq</a></code>. If <code>fastq_input</code> is an object of
+class <code>"pe_df"</code>, the reverse reads are taken from its <code>"reverse"</code>
+attribute, unless <code>reverse</code> is given explicitly.</p>
+<p>If the input contains more than <code>sample_size</code> read pairs, a random
+sample of <code>sample_size</code> pairs is used to reduce computation time. The
+same reads are sampled from both files so that read pairs are kept
+together. Set <code>sample_size = NULL</code> to use all reads.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -194,6 +232,13 @@ high-frequency merged sequences.</p>
 <span class="r-in"><span>                                         reverse <span class="op">=</span> <span class="va">R2.file</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Display plot</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">optimize.tbl</span>, <span class="st">"plot"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Run optimizing function with larger title and axis titles</span></span></span>
+<span class="r-in"><span><span class="va">optimize.tbl</span> <span class="op">&lt;-</span> <span class="fu">vs_optimize_truncee_rate</span><span class="op">(</span>fastq_input <span class="op">=</span> <span class="va">R1.file</span>,</span></span>
+<span class="r-in"><span>                                         reverse <span class="op">=</span> <span class="va">R2.file</span>,</span></span>
+<span class="r-in"><span>                                         title_size <span class="op">=</span> <span class="fl">18</span>,</span></span>
+<span class="r-in"><span>                                         axis_title_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">optimize.tbl</span>, <span class="st">"plot"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>

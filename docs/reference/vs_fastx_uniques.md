@@ -129,8 +129,8 @@ objects are tibbles that contain the columns `Header`, `Sequence`, and
 [`readFastq`](https://rdrr.io/pkg/microseq/man/readFastq.html).
 
 By default, the quality scores in FASTQ output files will correspond to
-the average error probability of the nucleotides in the each position.
-If `fastq_qout_max = TRUE`, the quality score will be the highest (best)
+the mean error probability of the nucleotides in the each position. If
+`fastq_qout_max = TRUE`, the quality score will be the highest (best)
 quality score observed in each position.
 
 If `fastx_output` is specified, the dereplicated sequences are output to

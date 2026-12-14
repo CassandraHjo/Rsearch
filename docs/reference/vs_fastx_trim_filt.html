@@ -145,9 +145,9 @@ trimming is not applied.</p></dd>
 
 
 <dt id="arg-truncee-rate">truncee_rate<a class="anchor" aria-label="anchor" href="#arg-truncee-rate"></a></dt>
-<dd><p>(Optional). Truncate sequences so that their average
+<dd><p>(Optional). Truncate sequences so that their mean
 expected error per base is not higher than the specified value. The
-truncation will happen at first occurrence. The average expected error per
+truncation will happen at first occurrence. The mean expected error per
 base is calculated as the total expected number of errors divided by the
 length of the sequence after truncation. If <code>NULL</code> (default), the
 trimming is not applied.</p></dd>
@@ -164,7 +164,7 @@ the reads. Defaults to <code>0</code>.</p></dd>
 
 
 <dt id="arg-maxee-rate">maxee_rate<a class="anchor" aria-label="anchor" href="#arg-maxee-rate"></a></dt>
-<dd><p>(Optional). Threshold for average expected error. Numeric
+<dd><p>(Optional). Threshold for mean expected error. Numeric
 value ranging form <code>0.0</code> to <code>1.0</code>. Defaults to <code>0.01</code>. See
 <em>Details</em>.</p></dd>
 
@@ -310,8 +310,8 @@ unavailable when the input is of type <code>"fasta"</code>. Visit the
 <code>VSEARCH</code>
 <a href="https://github.com/torognes/vsearch?tab=readme-ov-file#getting-help" class="external-link">documentation</a>
 for more details.</p>
-<p>Sequences with an average expected error greater than the specified
-<code>maxee_rate</code> are discarded. For a given sequence, the average expected
+<p>Sequences with a mean expected error greater than the specified
+<code>maxee_rate</code> are discarded. For a given sequence, the mean expected
 error is the sum of error probabilities for all the positions in the sequence,
 divided by the length of the sequence.</p>
 <p><code>vsearch_options</code> allows users to pass additional command-line arguments

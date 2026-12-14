@@ -52,6 +52,8 @@ merging.</p>
 <span>  minlen <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  threads <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  plot_title <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  title_size <span class="op">=</span> <span class="fl">14</span>,</span>
+<span>  axis_title_size <span class="op">=</span> <span class="fl">14</span>,</span>
 <span>  tmpdir <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -90,6 +92,17 @@ retained. Defaults to <code>1</code>.</p></dd>
 be displayed in the plot. Set to <code>FALSE</code> for no title.</p></dd>
 
 
+<dt id="arg-title-size">title_size<a class="anchor" aria-label="anchor" href="#arg-title-size"></a></dt>
+<dd><p>(Optional). Font size (in pt) of the summary title above
+the plot. Defaults to <code>14</code>.</p></dd>
+
+
+<dt id="arg-axis-title-size">axis_title_size<a class="anchor" aria-label="anchor" href="#arg-axis-title-size"></a></dt>
+<dd><p>(Optional). Font size (in pt) of the common axis
+titles (<code>"Length (bases)"</code> and <code>"Number of reads"</code>). Defaults to
+<code>14</code>.</p></dd>
+
+
 <dt id="arg-tmpdir">tmpdir<a class="anchor" aria-label="anchor" href="#arg-tmpdir"></a></dt>
 <dd><p>(Optional). Path to the directory where temporary files should
 be written when tables are used as input or output. Defaults to
@@ -118,15 +131,30 @@ corresponding reads were not merged.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The function uses <code><a href="vs_fastq_mergepairs.html">vs_fastq_mergepairs</a></code> where
-the arguments to this function are described in detail.</p>
-<p>If <code>fastq_input</code> is an object of class <code>"pe_df"</code>, the reverse reads
-are automatically extracted from its <code>"reverse"</code> attribute unless
-explicitly provided via the <code>reverse</code> argument. This allows streamlined
-input handling for paired-end tibbles created by
-<code><a href="fastx_synchronize.html">fastx_synchronize</a></code> or <code><a href="vs_fastx_trim_filt.html">vs_fastx_trim_filt</a></code>.</p>
-<p>These length statistics are most typically used in order to tune the filter
-and trimming of reads such that the merged reads are of high quality.</p>
+    <p>The read pairs are merged with <code><a href="vs_fastq_mergepairs.html">vs_fastq_mergepairs</a></code>, where the
+arguments <code>minovlen</code>, <code>minlen</code>, and <code>threads</code> are described
+in more detail. The lengths of the forward, reverse, and merged reads are
+then matched by read ID, i.e. the first word of the <code>Header</code>, with any
+<code>/1</code> or <code>/2</code> suffix removed. The overlap length is calculated as
+<code>length_1 + length_2 - length_merged</code>.</p>
+<p>These length statistics are typically used to tune the trimming and
+filtering of reads before merging, so that the merged reads are of high
+quality.</p>
+<p>The returned plot has four panels showing the length distributions of the
+forward reads, reverse reads, merged reads, and overlaps. If all forward or
+all reverse reads have the same length, that panel is shown as a single bar.
+With <code>plot_title = TRUE</code>, a title above the panels states how many read
+pairs were merged. The font sizes of this title and of the common axis
+titles can be adjusted with <code>title_size</code> and <code>axis_title_size</code>.
+The panel titles keep their default size.</p>
+<p><code>fastq_input</code> and <code>reverse</code> can be either file paths to FASTQ
+files or FASTQ objects. FASTQ objects are tibbles containing the columns
+<code>Header</code>, <code>Sequence</code>, and <code>Quality</code>, see
+<code><a href="https://rdrr.io/pkg/microseq/man/readFastq.html" class="external-link">readFastq</a></code>. If <code>fastq_input</code> is an object of
+class <code>"pe_df"</code>, the reverse reads are taken from its <code>"reverse"</code>
+attribute, unless <code>reverse</code> is given explicitly. Such objects are
+created by <code><a href="fastx_synchronize.html">fastx_synchronize</a></code> and
+<code><a href="vs_fastx_trim_filt.html">vs_fastx_trim_filt</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -153,6 +181,13 @@ and trimming of reads such that the merged reads are of high quality.</p>
 <span class="r-in"><span><span class="co"># Display plot</span></span></span>
 <span class="r-in"><span><span class="va">merging_stats_plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">merging.tbl</span>, <span class="st">"plot"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">merging_stats_plot</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Run function with larger title and smaller axis titles</span></span></span>
+<span class="r-in"><span><span class="va">merging.tbl</span> <span class="op">&lt;-</span> <span class="fu">vs_merging_lengths</span><span class="op">(</span>fastq_input <span class="op">=</span> <span class="va">R1.file</span>,</span></span>
+<span class="r-in"><span>                                  reverse <span class="op">=</span> <span class="va">R2.file</span>,</span></span>
+<span class="r-in"><span>                                  title_size <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>                                  axis_title_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">merging.tbl</span>, <span class="st">"plot"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>

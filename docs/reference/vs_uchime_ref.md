@@ -130,7 +130,7 @@ The statistics tibble has the following columns:
 - `max_length_input_seq`: Length of the longest sequence used as input
   for chimera detection.
 
-- `avg_length_input_seq`: Average length of the sequences used as input
+- `mean_length_input_seq`: Mean length of the sequences used as input
   for chimera detection.
 
 - `num_non_chimeras`: Number of non-chimeric sequences.

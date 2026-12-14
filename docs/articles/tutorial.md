@@ -1,4 +1,4 @@
-# Rsearch tutorial (v1.2.1)
+# Rsearch tutorial (v1.2.2)
 
 ## Introduction
 

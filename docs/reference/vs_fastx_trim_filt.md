@@ -104,9 +104,9 @@ vs_fastx_trim_filt(
 
 - truncee_rate:
 
-  (Optional). Truncate sequences so that their average expected error
-  per base is not higher than the specified value. The truncation will
-  happen at first occurrence. The average expected error per base is
+  (Optional). Truncate sequences so that their mean expected error per
+  base is not higher than the specified value. The truncation will
+  happen at first occurrence. The mean expected error per base is
   calculated as the total expected number of errors divided by the
   length of the sequence after truncation. If `NULL` (default), the
   trimming is not applied.
@@ -123,8 +123,8 @@ vs_fastx_trim_filt(
 
 - maxee_rate:
 
-  (Optional). Threshold for average expected error. Numeric value
-  ranging form `0.0` to `1.0`. Defaults to `0.01`. See *Details*.
+  (Optional). Threshold for mean expected error. Numeric value ranging
+  form `0.0` to `1.0`. Defaults to `0.01`. See *Details*.
 
 - minlen:
 
@@ -285,8 +285,8 @@ are unavailable when the input is of type `"fasta"`. Visit the `VSEARCH`
 [documentation](https://github.com/torognes/vsearch?tab=readme-ov-file#getting-help)
 for more details.
 
-Sequences with an average expected error greater than the specified
-`maxee_rate` are discarded. For a given sequence, the average expected
+Sequences with a mean expected error greater than the specified
+`maxee_rate` are discarded. For a given sequence, the mean expected
 error is the sum of error probabilities for all the positions in the
 sequence, divided by the length of the sequence.
 

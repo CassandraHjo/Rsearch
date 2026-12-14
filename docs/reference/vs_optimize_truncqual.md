@@ -19,6 +19,8 @@ vs_optimize_truncqual(
   maxee_rate = 0.01,
   threads = 1,
   plot_title = TRUE,
+  title_size = 12,
+  axis_title_size = 11,
   tmpdir = NULL,
   verbose = TRUE
 )
@@ -65,8 +67,8 @@ vs_optimize_truncqual(
 
 - maxee_rate:
 
-  (Optional). Threshold for average expected error. Must range from
-  `0.0` to `1.0`. Defaults to `0.01`. See *Details*.
+  (Optional). Threshold for mean expected error. Must range from `0.0`
+  to `1.0`. Defaults to `0.01`. See *Details*.
 
 - threads:
 
@@ -77,6 +79,15 @@ vs_optimize_truncqual(
 
   (Optional). If `TRUE` (default), a summary title will be displayed in
   the plot. Set to `FALSE` for no title.
+
+- title_size:
+
+  (Optional). Font size (in pt) of the summary title above the plot.
+  Defaults to `12`.
+
+- axis_title_size:
+
+  (Optional). Font size (in pt) of the axis titles. Defaults to `11`.
 
 - tmpdir:
 
@@ -96,8 +107,8 @@ A data frame with the following columns:
 
 - `truncqual_value`: Tested `truncqual` value.
 
-- `merged_read_pairs`: Count of merged read-pairs with a copy number
-  above `min_size` after dereplication.
+- `merged_read_pairs`: Count of merged read-pairs with a copy number of
+  at least `min_size` after dereplication.
 
 - `R1_length`: Mean length of R1-reads after trimming.
 
@@ -114,25 +125,58 @@ Additionally, the returned data frame has an attribute named
 
 ## Details
 
-The function uses
-[`vs_fastq_mergepairs`](https://cassandrahjo.github.io/Rsearch/reference/vs_fastq_mergepairs.md),
-[`vs_fastx_trim_filt`](https://cassandrahjo.github.io/Rsearch/reference/vs_fastx_trim_filt.md),
-and
-[`vs_fastx_uniques`](https://cassandrahjo.github.io/Rsearch/reference/vs_fastx_uniques.md)
-where the arguments to this functions are described in detail.
+For each value in `truncqual_range`, the function runs the following
+steps:
 
-If `fastq_input` has class `"pe_df"`, the reverse reads will be
-automatically extracted from the `"reverse"` attribute unless explicitly
-provided in the `reverse` argument.
+1.  The forward and reverse reads are trimmed and filtered together with
+    [`vs_fastx_trim_filt`](https://cassandrahjo.github.io/Rsearch/reference/vs_fastx_trim_filt.md).
+    Each read is truncated at the first base with a quality score equal
+    to or lower than the `truncqual` value. Reads with a mean expected
+    error per base above `maxee_rate`, or shorter than `minlen`, are
+    then discarded.
 
-The best possible truncation option (`truncqual`) for merging is
-measured by the number of merged read-pairs with a copy number above the
-number specified by `min_size` after dereplication.
+2.  The remaining read pairs are merged with
+    [`vs_fastq_mergepairs`](https://cassandrahjo.github.io/Rsearch/reference/vs_fastq_mergepairs.md).
 
-Changing `min_size` will affect the results. A low `min_size` will
-include merged sequences with a lower copy number after dereplication,
-and a higher `min_size` will filter out more reads and only count
-high-frequency merged sequences.
+3.  The merged reads are dereplicated with
+    [`vs_fastx_uniques`](https://cassandrahjo.github.io/Rsearch/reference/vs_fastx_uniques.md),
+    and the copy numbers (sizes) of all unique merged sequences with a
+    size of at least `min_size` are summed.
+
+The arguments passed on to these functions are described in more detail
+in their documentation. If merging fails for a value, the number of
+merged read pairs is set to 0 for that value.
+
+The optimal `truncqual` is the value that gives the highest number of
+merged read pairs. If several values give the same number, the first of
+them in `truncqual_range` is chosen.
+
+The choice of `min_size` affects the result. A low `min_size` also
+counts merged sequences that occur only a few times, while a high
+`min_size` counts only frequent merged sequences. Since sequencing
+errors tend to produce rare sequences, a higher `min_size` favors
+`truncqual` values that give error-free merged reads.
+
+The returned plot has two panels: the number of merged read pairs (top)
+and the mean lengths of the trimmed R1 and R2 reads (bottom), both
+against the tested `truncqual` values. The optimal value is marked by a
+red dashed line. With `plot_title = TRUE`, a title above the panels
+summarizes the result. The font sizes of this title and of the axis
+titles can be adjusted with `title_size` and `axis_title_size`. The
+panel titles keep their default size.
+
+`fastq_input` and `reverse` can be either file paths to FASTQ files or
+FASTQ objects. FASTQ objects are tibbles containing the columns
+`Header`, `Sequence`, and `Quality`, see
+[`readFastq`](https://rdrr.io/pkg/microseq/man/readFastq.html). If
+`fastq_input` is an object of class `"pe_df"`, the reverse reads are
+taken from its `"reverse"` attribute, unless `reverse` is given
+explicitly.
+
+If the input contains more than `sample_size` read pairs, a random
+sample of `sample_size` pairs is used to reduce computation time. The
+same reads are sampled from both files so that read pairs are kept
+together. Set `sample_size = NULL` to use all reads.
 
 ## References
 
@@ -152,13 +196,20 @@ if (FALSE) { # \dontrun{
 R1.file <- file.path(file.path(path.package("Rsearch"), "extdata"),
                      "small_R1.fq")
 R2.file <- file.path(file.path(path.package("Rsearch"), "extdata"),
-                     "small_R1.fq")
+                     "small_R2.fq")
 
 # Run optimizing function
 optimize.tbl <- vs_optimize_truncqual(fastq_input = R1.file,
                                       reverse = R2.file)
 
 # Display plot
+print(attr(optimize.tbl, "plot"))
+
+# Run optimizing function with larger title and axis titles
+optimize.tbl <- vs_optimize_truncqual(fastq_input = R1.file,
+                                      reverse = R2.file,
+                                      title_size = 18,
+                                      axis_title_size = 14)
 print(attr(optimize.tbl, "plot"))
 
 } # }

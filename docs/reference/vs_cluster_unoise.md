@@ -110,7 +110,7 @@ The clustering statistics are included as an attribute named
 - `max_length_input_seq`: Length of the longest sequence used as input
   for clustering.
 
-- `avg_length_input_seq`: Average length of the sequences used as input
+- `mean_length_input_seq`: Mean length of the sequences used as input
   for clustering.
 
 - `num_clusters`: Number of clusters generated.
@@ -119,7 +119,7 @@ The clustering statistics are included as an attribute named
 
 - `max_size_cluster`: Size of the largest cluster.
 
-- `avg_size_cluster`: Average size of the clusters.
+- `mean_size_cluster`: Mean size of the clusters.
 
 - `num_singletons`: Number of singletons after clustering.
 

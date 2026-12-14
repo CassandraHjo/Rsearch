@@ -1,5 +1,14 @@
 # Changelog
 
+## Rsearch 1.2.2
+
+### Changes
+
+- Moved `ape` from `Imports` to `Suggests`, making it an optional
+  dependency.
+- Updated average to mean.
+- Adding option for changing the size of axis titles and plot titles.
+
 ## Rsearch 1.2.1
 
 CRAN release: 2026-11-04
