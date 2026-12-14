@@ -91,13 +91,6 @@
 #'                                           show_median = FALSE)
 #' print(qual_plots_mean_only)
 #'
-#' # Generate a plot with larger title and axis titles
-#' qual_plots_large_text <- plot_base_quality(fastq_input = fastq_input,
-#'                                            reverse = reverse,
-#'                                            title_size = 20,
-#'                                            axis_title_size = 16)
-#' print(qual_plots_large_text)
-#'
 #' @export
 #'
 #' @importFrom stats quantile median
