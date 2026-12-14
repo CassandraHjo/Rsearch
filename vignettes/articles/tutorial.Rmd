@@ -1,5 +1,5 @@
 ---
-title: "Rsearch tutorial (v1.2.1)"
+title: "Rsearch tutorial (v1.2.2)"
 output:
   html_document:
     toc: true
