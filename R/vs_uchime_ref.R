@@ -76,7 +76,7 @@
 #'   as input for chimera detection.
 #'   \item \code{max_length_input_seq}: Length of the longest sequence used as
 #'   input for chimera detection.
-#'   \item \code{avg_length_input_seq}: Average length of the sequences used as
+#'   \item \code{mean_length_input_seq}: Mean length of the sequences used as
 #'   input for chimera detection.
 #'   \item \code{num_non_chimeras}: Number of non-chimeric sequences.
 #'   \item \code{num_chimeras}: Number of chimeric sequences.

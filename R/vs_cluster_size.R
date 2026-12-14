@@ -126,12 +126,12 @@
 #'   input for clustering.
 #'   \item \code{max_length_input_seq}: Length of the longest sequence used as
 #'   input for clustering.
-#'   \item \code{avg_length_input_seq}: Average length of the sequences used as
+#'   \item \code{mean_length_input_seq}: Mean length of the sequences used as
 #'   input for clustering.
 #'   \item \code{num_clusters}: Number of clusters generated.
 #'   \item \code{min_size_cluster}: Size of the smallest cluster.
 #'   \item \code{max_size_cluster}: Size of the largest cluster.
-#'   \item \code{avg_size_cluster}: Average size of the clusters.
+#'   \item \code{mean_size_cluster}: Mean size of the clusters.
 #'   \item \code{num_singletons}: Number of singletons after clustering.
 #'   \item \code{input}: Name of the input file/object for the clustering.
 #' }
@@ -334,11 +334,11 @@ vs_cluster_size <- function(fasta_input,
     statistics <- tibble::tibble(num_nucleotides = 0,
                                  min_length_input_seq = 0,
                                  max_length_input_seq = 0,
-                                 avg_length_input_seq = 0,
+                                 mean_length_input_seq = 0,
                                  num_clusters = 0,
                                  min_size_cluster = 0,
                                  max_size_cluster = 0,
-                                 avg_size_cluster = 0,
+                                 mean_size_cluster = 0,
                                  num_singletons = 0,
                                  input = fasta_input_name)
   }
@@ -370,12 +370,12 @@ vs_cluster_size <- function(fasta_input,
 #'   input for clustering.
 #'   \item \code{max_length_input_seq}: Length of the longest sequence used as
 #'   input for clustering.
-#'   \item \code{avg_length_input_seq}: Average length of the sequences used as
+#'   \item \code{mean_length_input_seq}: Mean length of the sequences used as
 #'   input for clustering.
 #'   \item \code{num_clusters}: Number of clusters generated.
 #'   \item \code{min_size_cluster}: Size of the smallest cluster.
 #'   \item \code{max_size_cluster}: Size of the largest cluster.
-#'   \item \code{avg_size_cluster}: Average size of the clusters.
+#'   \item \code{mean_size_cluster}: Mean size of the clusters.
 #'   \item \code{num_singletons}: Number of singletons after clustering.
 #'   \item \code{input}: Name of the input file/object for the clustering.
 #' }
@@ -402,11 +402,11 @@ calculate_cluster_statistics <- function(centroids_fasta,
   num_nucleotides <- sum(nchar(input.df$Sequence))
   min_length_input_seq <- min(nchar(input.df$Sequence))
   max_length_input_seq <- max(nchar(input.df$Sequence))
-  avg_length_input_seq <- mean(nchar(input.df$Sequence))
+  mean_length_input_seq <- mean(nchar(input.df$Sequence))
   num_clusters <- nrow(centroids_fasta)
   min_size_cluster <- min(centroids_fasta$centroid_size)
   max_size_cluster <- max(centroids_fasta$centroid_size)
-  avg_size_cluster <- round(mean(centroids_fasta$centroid_size), 1)
+  mean_size_cluster <- round(mean(centroids_fasta$centroid_size), 1)
   num_singletons <- sum(centroids_fasta$centroid_size == 1)
 
   # Create table
@@ -414,11 +414,11 @@ calculate_cluster_statistics <- function(centroids_fasta,
     num_nucleotides = num_nucleotides,
     min_length_input_seq = min_length_input_seq,
     max_length_input_seq = max_length_input_seq,
-    avg_length_input_seq = avg_length_input_seq,
+    mean_length_input_seq = mean_length_input_seq,
     num_clusters = num_clusters,
     min_size_cluster = min_size_cluster,
     max_size_cluster = max_size_cluster,
-    avg_size_cluster = avg_size_cluster,
+    mean_size_cluster = mean_size_cluster,
     num_singletons = num_singletons,
     input = fasta_input_name
   )

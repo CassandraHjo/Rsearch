@@ -13,7 +13,7 @@
 #' Defaults to \code{FALSE}.
 #' @param plot_title (Optional). If \code{TRUE} (default), a title will be
 #' displayed in the plot. The title will either be "Read length vs Expected
-#' error rate (EE) of read" or "Read length vs Average quality score of read",
+#' error rate (EE) of read" or "Read length vs Mean quality score of read",
 #' depending on \code{use_ee_rate}. Set to \code{FALSE} for no title.
 #' @param alpha (Optional). The transparency level of the points in the scatter
 #' plot. Defaults to \code{0.5}.
@@ -109,7 +109,7 @@ plot_read_quality <- function(fastq_input,
   y_var <- ifelse(use_ee_rate, "EE_rate", "Mean_Q_score")
   y_label <- ifelse(use_ee_rate,
                     "Expected error rate (EE) of read",
-                    "Average quality score of read")
+                    "Mean quality score of read")
 
   # Define plot title
   if (plot_title) {

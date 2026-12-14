@@ -91,7 +91,7 @@
 #'   as input for chimera detection.
 #'   \item \code{max_length_input_seq}: Length of the longest sequence used as
 #'   input for chimera detection.
-#'   \item \code{avg_length_input_seq}: Average length of the sequences used as
+#'   \item \code{mean_length_input_seq}: Mean length of the sequences used as
 #'   input for chimera detection.
 #'   \item \code{num_non_chimeras}: Number of non-chimeric sequences.
 #'   \item \code{num_chimeras}: Number of chimeric sequences.
@@ -342,7 +342,7 @@ vs_uchime_denovo <- function(fasta_input,
 #'   as input for chimera detection.
 #'   \item \code{max_length_input_seq}: The length of the longest sequence used
 #'   as input for chimera detection.
-#'   \item \code{avg_length_input_seq}: The average length of the sequences used
+#'   \item \code{mean_length_input_seq}: The mean length of the sequences used
 #'   as input for chimera detection.
 #'   \item \code{num_non_chimeras}: The number of non-chimeric sequences.
 #'   \item \code{num_chimeras}: The number of chimeric sequences.
@@ -367,7 +367,7 @@ calculate_uchime_statistics <- function(fasta_file,
   num_sequences <- nrow(input.df)
   min_length_input_seq <- min(nchar(input.df$Sequence))
   max_length_input_seq <- max(nchar(input.df$Sequence))
-  avg_length_input_seq <- mean(nchar(input.df$Sequence))
+  mean_length_input_seq <- mean(nchar(input.df$Sequence))
   num_non_chimeras <- nrow(nonchimeras.tbl)
 
   num_chimeras <- nrow(chimeras.tbl)
@@ -378,7 +378,7 @@ calculate_uchime_statistics <- function(fasta_file,
     num_sequences = num_sequences,
     min_length_input_seq = min_length_input_seq,
     max_length_input_seq = max_length_input_seq,
-    avg_length_input_seq = avg_length_input_seq,
+    mean_length_input_seq = mean_length_input_seq,
     num_non_chimeras = num_non_chimeras,
     num_chimeras = num_chimeras,
     input = fasta_input_name

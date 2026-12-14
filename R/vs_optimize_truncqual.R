@@ -21,9 +21,8 @@
 #' retained. Defaults to \code{1}.
 #' @param min_size (Optional). Minimum copy number (size) for a merged read to
 #' be included in the results. Defaults to \code{2}.
-#' @param maxee_rate (Optional). Threshold for average expected error. Must
-#' range from \code{0.0} to \code{1.0}. Defaults to \code{0.01}. See
-#' \emph{Details}.
+#' @param maxee_rate (Optional). Threshold for mean expected error. Must range
+#' from \code{0.0} to \code{1.0}. Defaults to \code{0.01}. See \emph{Details}.
 #' @param threads (Optional). Number of computational threads to be used by
 #' \code{VSEARCH}. Defaults to \code{1}.
 #' @param plot_title (Optional). If \code{TRUE} (default), a summary title will
@@ -80,7 +79,7 @@
 #' R1.file <- file.path(file.path(path.package("Rsearch"), "extdata"),
 #'                      "small_R1.fq")
 #' R2.file <- file.path(file.path(path.package("Rsearch"), "extdata"),
-#'                      "small_R1.fq")
+#'                      "small_R2.fq")
 #'
 #' # Run optimizing function
 #' optimize.tbl <- vs_optimize_truncqual(fastq_input = R1.file,

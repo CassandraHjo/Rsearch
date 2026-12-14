@@ -120,12 +120,12 @@ The \code{"statistics"} attribute of the returned tibble (when
   input for clustering.
   \item \code{max_length_input_seq}: Length of the longest sequence used as
   input for clustering.
-  \item \code{avg_length_input_seq}: Average length of the sequences used as
+  \item \code{mean_length_input_seq}: Mean length of the sequences used as
   input for clustering.
   \item \code{num_clusters}: Number of clusters generated.
   \item \code{min_size_cluster}: Size of the smallest cluster.
   \item \code{max_size_cluster}: Size of the largest cluster.
-  \item \code{avg_size_cluster}: Average size of the clusters.
+  \item \code{mean_size_cluster}: Mean size of the clusters.
   \item \code{num_singletons}: Number of singletons after clustering.
   \item \code{input}: Name of the input file/object for the clustering.
 }

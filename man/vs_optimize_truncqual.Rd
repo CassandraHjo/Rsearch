@@ -44,9 +44,8 @@ retained. Defaults to \code{1}.}
 \item{min_size}{(Optional). Minimum copy number (size) for a merged read to
 be included in the results. Defaults to \code{2}.}
 
-\item{maxee_rate}{(Optional). Threshold for average expected error. Must
-range from \code{0.0} to \code{1.0}. Defaults to \code{0.01}. See
-\emph{Details}.}
+\item{maxee_rate}{(Optional). Threshold for mean expected error. Must range
+from \code{0.0} to \code{1.0}. Defaults to \code{0.01}. See \emph{Details}.}
 
 \item{threads}{(Optional). Number of computational threads to be used by
 \code{VSEARCH}. Defaults to \code{1}.}
@@ -111,7 +110,7 @@ high-frequency merged sequences.
 R1.file <- file.path(file.path(path.package("Rsearch"), "extdata"),
                      "small_R1.fq")
 R2.file <- file.path(file.path(path.package("Rsearch"), "extdata"),
-                     "small_R1.fq")
+                     "small_R2.fq")
 
 # Run optimizing function
 optimize.tbl <- vs_optimize_truncqual(fastq_input = R1.file,

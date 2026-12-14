@@ -80,9 +80,9 @@ with a quality score of the specified value or lower. Defaults to \code{1}.}
 error does not exceed the specified value. If \code{NULL} (default), the
 trimming is not applied.}
 
-\item{truncee_rate}{(Optional). Truncate sequences so that their average
+\item{truncee_rate}{(Optional). Truncate sequences so that their mean
 expected error per base is not higher than the specified value. The
-truncation will happen at first occurrence. The average expected error per
+truncation will happen at first occurrence. The mean expected error per
 base is calculated as the total expected number of errors divided by the
 length of the sequence after truncation. If \code{NULL} (default), the
 trimming is not applied.}
@@ -93,7 +93,7 @@ the reads. Defaults to \code{0}.}
 \item{stripleft}{(Optional). Number of bases stripped from the left end of
 the reads. Defaults to \code{0}.}
 
-\item{maxee_rate}{(Optional). Threshold for average expected error. Numeric
+\item{maxee_rate}{(Optional). Threshold for mean expected error. Numeric
 value ranging form \code{0.0} to \code{1.0}. Defaults to \code{0.01}. See
 \emph{Details}.}
 
@@ -229,8 +229,8 @@ unavailable when the input is of type \code{"fasta"}. Visit the
 \href{https://github.com/torognes/vsearch?tab=readme-ov-file#getting-help}{documentation}
 for more details.
 
-Sequences with an average expected error greater than the specified
-\code{maxee_rate} are discarded. For a given sequence, the average expected
+Sequences with a mean expected error greater than the specified
+\code{maxee_rate} are discarded. For a given sequence, the mean expected
 error is the sum of error probabilities for all the positions in the sequence,
 divided by the length of the sequence.
 

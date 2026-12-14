@@ -53,7 +53,7 @@
 #' \code{Quality}, see \code{\link[microseq]{readFastq}}.
 #'
 #' By default, the quality scores in FASTQ output files will correspond to the
-#' average error probability of the nucleotides in the each position.
+#' mean error probability of the nucleotides in the each position.
 #' If \code{fastq_qout_max = TRUE}, the quality score will be the highest (best)
 #' quality score observed in each position.
 #'
