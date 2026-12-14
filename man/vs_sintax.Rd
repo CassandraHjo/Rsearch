@@ -78,7 +78,7 @@ implemented in \code{VSEARCH}.
 \details{
 The sequences in the input file are classified according to the
 Sintax algorithm, using \code{VSEARCH}, see
-\url{https://www.biorxiv.org/content/10.1101/074161v1}.
+\doi{10.1101/074161}.
 
 \code{fasta_input} can either be a file path to a FASTA file or a
 FASTA object. FASTA objects are tibbles that contain the columns
@@ -110,5 +110,5 @@ View(tax.tbl)
 }
 \references{
 \url{https://github.com/torognes/vsearch}
-\url{https://www.biorxiv.org/content/10.1101/074161v1}
+\doi{10.1101/074161}
 }

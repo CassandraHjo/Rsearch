@@ -56,5 +56,5 @@ make_sintax_db(tax.tbl, outfile = "delete_ma.fasta")
 
 }
 \references{
-\url{https://www.biorxiv.org/content/10.1101/074161v1}
+\doi{10.1101/074161}
 }
