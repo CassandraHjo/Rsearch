@@ -46,6 +46,13 @@
 #'
 taxonomy_tree <- function(taxonomy_table,
                           confidence = NULL) {
+
+  if (!requireNamespace("ape", quietly = TRUE)) {
+    stop("Package 'ape' is required for this function. ",
+         "Please install it using install.packages('ape').",
+         call. = FALSE)
+  }
+
   if(!is.null(confidence)) {
     if(confidence > 1 || confidence < 0) {
       stop("Parameter confidence must be range between 0 and 1")
